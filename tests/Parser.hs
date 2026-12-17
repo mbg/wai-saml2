@@ -1,3 +1,4 @@
+{-# LANGUAGE CPP #-}
 {-# LANGUAGE ScopedTypeVariables #-}
 {-# LANGUAGE AllowAmbiguousTypes #-}
 {-# LANGUAGE TypeApplications #-}
@@ -26,14 +27,22 @@ tests = testGroup "Parse SAML2 response"
     [ mkGolden @Response $ prefix </> "keycloak.xml"
     , mkGolden @Response $ prefix </> "okta.xml"
     , mkGolden @Response $ prefix </> "google.xml"
-    , mkGolden @IDPSSODescriptor $ prefix </> "metadata/keycloak.xml"
-    , mkGolden @IDPSSODescriptor $ prefix </> "metadata/google.xml"
+    , mkGoldenX509 @IDPSSODescriptor $ prefix </> "metadata/keycloak.xml"
+    , mkGoldenX509 @IDPSSODescriptor $ prefix </> "metadata/google.xml"
     ]
     where
         prefix = "tests/data"
         mkGolden :: forall t. (FromXML t, Show t) => FilePath -> TestTree
-        mkGolden path = goldenVsStringDiff
+        mkGolden path = mkGoldenWith @t path (path <.> "expected")
+        mkGoldenX509 :: forall t. (FromXML t, Show t) => FilePath -> TestTree
+#if MIN_VERSION_crypton_x509(1,11,0)
+        mkGoldenX509 path = mkGoldenWith @t path (path <.> "x509-1.11" <.> "expected")
+#else
+        mkGoldenX509 = mkGolden @t
+#endif
+        mkGoldenWith :: forall t. (FromXML t, Show t) => FilePath -> FilePath -> TestTree
+        mkGoldenWith path expected = goldenVsStringDiff
                 (takeBaseName path)
                 (\ref new -> ["diff", "-u", ref, new])
-                (path <.> "expected")
+                expected
                 (run @t path)

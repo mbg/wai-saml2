@@ -32,8 +32,10 @@ extra-source-files:
     tests/data/okta.xml.expected
     tests/data/metadata/google.xml
     tests/data/metadata/google.xml.expected
+    tests/data/metadata/google.xml.x509-1.11.expected
     tests/data/metadata/keycloak.xml
     tests/data/metadata/keycloak.xml.expected
+    tests/data/metadata/keycloak.xml.x509-1.11.expected
 extra-doc-files:
     CHANGELOG.md
     SECURITY.md
